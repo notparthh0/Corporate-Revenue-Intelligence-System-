@@ -45,4 +45,4 @@ Root-cause analysis investigating skyrocketing Customer Acquisition Costs. Ident
 - Implemented dynamic time-intelligence measures for Period-over-Period metric tracking.
 
 ---
-*Created by Parth for MS Data Engineering Portfolio.*
+*Created by Parth.*
