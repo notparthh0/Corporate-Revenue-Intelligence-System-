@@ -1,93 +1,48 @@
-# 📊 Enterprise SaaS Revenue Intelligence & Cohort Analysis
+# 📊 Corporate Revenue Intelligence & Cohort Analysis
 
-**Author:** [Your Name]
+![Power BI](https://img.shields.io/badge/Power_BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![DAX](https://img.shields.io/badge/DAX-005C84?style=for-the-badge)
+![Data Modeling](https://img.shields.io/badge/Kimball_Star_Schema-4CAF50?style=for-the-badge)
 
-**Role:** Senior Business Intelligence Architect
+## 📌 Project Overview
+An end-to-end Data Engineering and Business Intelligence project analyzing a simulated B2B SaaS company. This project involved generating raw synthetic operational data in MySQL, engineering a Kimball Star Schema data warehouse, and developing an enterprise-grade Power BI dashboard to analyze Annual Recurring Revenue (ARR), Customer Acquisition Cost (CAC), and Cohort Churn.
 
-**Domain:** B2B SaaS, Revenue Operations (RevOps), Marketing Analytics
+---
 
-## 🎯 The Business Problem
+## 🏗️ Data Architecture (Kimball Star Schema)
+Engineered a robust data model from scratch, handling role-playing date dimensions and resolving complex ambiguous filtering paths.
 
-A mid-stage B2B SaaS company was missing annualized revenue targets despite steadily increasing their global marketing budget. Leadership lacked granular visibility into regional unit economics (CAC, LTV, and true NRR). This system was engineered to uncover the root cause: an undetected inefficiency where "Emerging" markets were actively eroding corporate profitability through high churn and ballooning acquisition costs, masking the healthy growth of core markets.
+![Data Model](dashboard_screenshot_4.png)
 
-## 🛠️ Tech Stack & Methodologies
+---
 
-* **Database Engine:** Microsoft SQL Server (T-SQL)
-* **Data Engineering:** CTEs, Window Functions, View Materialization, Safe-Division Logic
-* **Data Modeling:** Kimball Star Schema, Surrogate Keys, Role-Playing Dimensions, SCD Type 1 & Type 2 tracking
-* **BI & Analytics:** Power BI Desktop (Import Mode / VertiPaq Engine)
-* **Advanced DAX:** Dynamic Time-Intelligence, Cohort-based NRR, Disconnected Tables, Advanced Context Transition
+## 📈 Dashboard Pages
 
-## 🏗️ Data Architecture Diagram
+### 1. Executive Summary
+Provides a high-level overview of core business KPIs ($15M+ ARR). Uncovered a critical 15% revenue deficit in "Emerging" markets.
+![Executive Summary](dashboard_screenshot_1.png)
 
-```text
-[Raw Operational Data]      [Data Warehouse Layer]               [Semantic & UI Layer]
-(Simulated CRM/Billing)     (T-SQL ETL & Star Schema)            (Power BI & DAX Engine)
+### 2. Customer Investigation
+Deep-dive cohort analysis into customer health. Identified that specific product tiers in LATAM/APAC experienced a 38% churn rate, masking overall growth.
+![Customer Investigation](dashboard_screenshot_2.png)
 
-  +---------------+          +--------------------+               +------------------+
-  |               |          |                    |               |                  |
-  | raw_customers |---+      | star.dim_customers |<---(1)    (*) |  Executive UI    |
-  |               |   |      | (SCD Type 2 Track) |      |        |   & Narrative    |
-  +---------------+   |      |                    |      |        +------------------+
-                      |      +--------------------+      |                 ^
-  +---------------+   |                                  |                 |
-  |               |   +====> +--------------------+      |        +------------------+
-  | raw_regions   |========> | star.dim_regions   |<---(1)    (*) |                  |
-  |               |   +====> | (SCD Type 1 Track) |      +--------|   DAX Measure    |
-  +---------------+   |      |                    |      |        |   Engine &       |
-                      |      +--------------------+      |        |   Time Intel     |
-  +---------------+   |                                  |        |                  |
-  |               |   |      +--------------------+      |        +------------------+
-  | raw_txns      |---+      | star.fact_txns     |--(*) +                 ^
-  |               |   +====> | (MRR / ARR Grain)  |                        |
-  +---------------+   |      +--------------------+                        |
-                      |                                                    |
-  +---------------+   |      +--------------------+               +------------------+
-  |               |   |      | star.fact_spend    |--(*) +        |                  |
-  | raw_marketing |---+      | (Campaign Grain)   |      |        | Import Mode      |
-  |               |          +--------------------+      |        | VertiPaq Cache   |
-  +---------------+                                      |        |                  |
-                             +--------------------+      |        +------------------+
-                             | star.dim_date      |<---(1)    (*)          
-                             | (Role-Playing Dim) |
-                             +--------------------+
+### 3. Marketing ROI
+Root-cause analysis investigating skyrocketing Customer Acquisition Costs. Identified inefficient marketing spend in specific campaigns failing to deliver proportional leads.
+![Marketing ROI](dashboard_screenshot_3.png)
 
-```
+---
 
-## 💡 Key Business Insights Discovered
+## 🛠️ Technical Implementation Details
 
-* **The 15%+ Revenue Deficit:** While North America and EMEA exceeded sales targets by ~4%, "Emerging" markets (APAC and LATAM) consistently missed corporate plan targets by 15% to 18%.
-* **The CAC vs. LTV Disconnect:** A scatter-quadrant analysis revealed that in APAC/LATAM, the business was spending 25% more to acquire customers, yet those specific cohorts experienced a 38% churn rate within their first 6 months.
-* **Actionable ROI:** By pausing inefficient 'spray-and-pray' marketing channels in LATAM and APAC and reallocating 50% of that spend to targeted Customer Success (anti-churn) initiatives, the business can recover an estimated **$1.2M in annualized recurring revenue (ARR)** and restore an LTV:CAC ratio above 3.0.
+### Data Engineering (SQL)
+- Wrote raw SQL scripts to generate 24+ months of realistic SaaS lifecycle events (Acquisition, Billing, Churn) using randomized distribution functions.
+- Modeled the raw data into a central `fact_transactions` table with conformed dimensions (`dim_customers`, `dim_regions`, `dim_date`).
 
-## 🚀 What I Would Do Next (Phase 2)
+### Advanced Power BI (DAX)
+- Overcame role-playing dimension limitations using `USERELATIONSHIP` to independently track customer acquisition vs. churn dates against a single Date table.
+- Resolved ambiguous filter paths between Regions and Transactions using `CROSSFILTER` logic.
+- Implemented dynamic time-intelligence measures for Period-over-Period metric tracking.
 
-If deployed in a live production environment, my immediate next steps to scale this architecture would be:
-
-1. **Machine Learning Forecasting:** Integrate Python scripts into the Power BI semantic model using Prophet to provide automated 12-month MRR forecasting based on historical cohort decay curves.
-2. **Real-Time Streaming:** Move transaction data to a Power BI Push Dataset via the Power BI REST API to provide sales teams with a real-time, intra-day MTD sales leaderboard.
-3. **Automated Data Activator Alerts:** Configure Power BI Data Activator to trigger a webhook and Microsoft Teams ping to Regional VP's the exact moment their Region vs Plan Gap % drops below a -10% threshold.
-
-## 💻 How to Run This Project Locally
-
-To test the SQL ETL and view the Power BI model on your local machine:
-
-**Prerequisites:**
-
-* SQL Server (LocalDB or full Developer instance)
-* SQL Server Management Studio (SSMS) or Azure Data Studio
-* Power BI Desktop (Latest Version)
-
-**Step-by-Step Instructions:**
-
-1. **Generate the Data:** Open SSMS, create a new query, and execute the 01_Data_Generation.sql script. This will create the SaaS_Revenue_Intelligence database, build the raw tables, and inject 24 months of synthetic SaaS billing and marketing data.
-2. **Build the Star Schema:** Open a new query window and run 02_ETL_and_Star_Schema.sql. This generates the star schema, populates the Dimension and Fact tables using Surrogate Keys, and builds the analytical KPI view.
-3. **Load the BI Model:**
-* Open Power BI Desktop.
-* Click **Get Data -> SQL Server**.
-* Enter your local server name (e.g., localhost or .\SQLEXPRESS) and database SaaS_Revenue_Intelligence.
-* Select all tables under the star schema. Load the data using **Import Mode**.
-
-
-4. **Configure the Model:** Navigate to the Model View in Power BI. Connect the Fact tables to the Dimension tables in a 1-to-Many, single-direction filter flow. Set up the active and inactive relationships for dim_date as specified in the model blueprint.
-5. **Create Measures & Visuals:** Implement the provided DAX measures to enable Time Intelligence, NRR, and dynamic narrative generation, then map them to the 3-page UI layout.
+---
+*Created by Parth for MS Data Engineering Portfolio.*
